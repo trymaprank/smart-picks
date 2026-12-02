@@ -2,17 +2,11 @@ import {
   getCategoriesForSitemap,
   getPostsForSitemap,
   getLandingSlugs,
-  getNewsSlugs,
-  getAllNewsList,
   getAllPostsList,
 } from "../lib/sanity.client";
 import {
-  NEWS_FEATURED_BLOCK_SIZE,
-  filterArticleSlugs,
   getBlogListPageCount,
   getBlogListCanonicalUrl,
-  getNewsGridPageCount,
-  getNewsListCanonicalUrl,
 } from "../lib/paginationPaths";
 
 export const prerender = true;
@@ -38,7 +32,6 @@ export async function GET() {
 
   urls.push({ loc: `${SITE}/`, changefreq: "daily", priority: "1.0" });
   urls.push({ loc: `${SITE}/blog/`, changefreq: "daily", priority: "0.9" });
-  urls.push({ loc: `${SITE}/news/`, changefreq: "daily", priority: "0.9" });
   urls.push({ loc: `${SITE}/category/`, changefreq: "weekly", priority: "0.8" });
   urls.push({ loc: `${SITE}/about/`, changefreq: "monthly", priority: "0.5" });
   urls.push({ loc: `${SITE}/contact/`, changefreq: "monthly", priority: "0.5" });
@@ -47,13 +40,11 @@ export async function GET() {
   urls.push({ loc: `${SITE}/affiliate-disclosure/`, changefreq: "yearly", priority: "0.3" });
 
   try {
-    const [categories, posts, landings, newsSlugs, allNewsItems, allPostItems] =
+    const [categories, posts, landings, allPostItems] =
       await Promise.all([
         getCategoriesForSitemap(),
         getPostsForSitemap(),
         getLandingSlugs(),
-        getNewsSlugs(),
-        getAllNewsList(),
         getAllPostsList(),
       ]);
 
@@ -83,25 +74,6 @@ export async function GET() {
         loc: getBlogListCanonicalUrl(SITE, page),
         changefreq: "weekly",
         priority: "0.6",
-      });
-    }
-
-    for (const n of filterArticleSlugs(newsSlugs)) {
-      const slug = String(n.slug ?? "").trim();
-      urls.push({
-        loc: `${SITE}/news/${slug}/`,
-        changefreq: "never",
-        priority: "0.6",
-      });
-    }
-
-    const gridNewsCount = Math.max(0, allNewsItems.length - NEWS_FEATURED_BLOCK_SIZE);
-    const totalNewsPages = getNewsGridPageCount(gridNewsCount);
-    for (let page = 2; page <= totalNewsPages; page++) {
-      urls.push({
-        loc: getNewsListCanonicalUrl(SITE, page),
-        changefreq: "daily",
-        priority: "0.7",
       });
     }
 
