@@ -30,12 +30,12 @@ if (Array.isArray(category?.description) && category.description.length > 0) {
 const introData = {
   headline: category?.metaTitle || `${category?.title ?? "Category"} Reviews & Comparisons`,
   intro: descText,
-  metaDesc: category?.metaDescription || `Browse expert ${category?.title ?? ""} reviews and comparisons at Smart Picks.`
+  metaDesc: category?.metaDescription || `Browse expert ${category?.title ?? ""} reviews and comparisons at Automation Service.`
 };
 
 const pageTitle = category
-  ? `${introData.headline} | Smart Picks`
-  : "Category not found | Smart Picks";
+  ? `${introData.headline} | Automation Service`
+  : "Category not found | Automation Service";
 
 // ── JSON-LD: BreadcrumbList + ItemList ──────────────────────────────────────
 const siteUrl = Astro.site ? String(Astro.site).replace(/\/$/, "") : "https://automationservice.shop";

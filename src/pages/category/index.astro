@@ -8,7 +8,7 @@ import { getAllCategories } from "../../lib/sanity.client";
 const categories = await getAllCategories();
 const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
 const siteUrl = Astro.site ? String(Astro.site).replace(/\/$/, "") : "https://automationservice.shop";
-const description = "Browse Smart Picks review categories. Expert product reviews across AI and technology, health and wellness, and beauty. Honest comparisons to help you buy smarter.";
+const description = "Browse Automation Service review categories. Expert product reviews across AI and technology, health and wellness, and beauty. Honest comparisons to help you buy smarter.";
 
 const categoryOverview = [
   {
@@ -44,7 +44,7 @@ const itemListSchema = categories.length
   ? {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      name: "Smart Picks Review Categories",
+      name: "Automation Service Review Categories",
       numberOfItems: categories.length,
       itemListElement: categories.map((c: any, i: number) => ({
         "@type": "ListItem",
@@ -63,10 +63,9 @@ const schemas = itemListSchema
 <BaseLayout>
   <Fragment slot="head">
     <Seo
-      title="Review Categories | Smart Picks"
+      title="Review Categories | Automation Service"
       description={description}
       canonicalUrl={canonicalUrl}
-      imageUrl={`${siteUrl}/logo.png`}
       ogType="website"
       jsonLd={schemas}
     />
@@ -86,7 +85,7 @@ const schemas = itemListSchema
         Review Categories
       </h1>
       <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200">
-        Smart Picks organizes product reviews into focused categories so you can find exactly what you need. Each category covers a specific market with structured evaluations, honest comparisons, and practical buying guidance. Whether you are researching AI tools for work, health products for daily wellness, or beauty essentials for your routine, our reviews help you make informed purchase decisions without sifting through biased or sponsored content.
+        Automation Service organizes product reviews into focused categories so you can find exactly what you need. Each category covers a specific market with structured evaluations, honest comparisons, and practical buying guidance. Whether you are researching AI tools for work, health products for daily wellness, or beauty essentials for your routine, our reviews help you make informed purchase decisions without sifting through biased or sponsored content.
       </p>
     </div>
   </section>

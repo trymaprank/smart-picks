@@ -39,9 +39,9 @@ export function sliceBlogPosts<T>(posts: T[], page: number): T[] {
 
 export function getBlogListMetaDescription(page: number, lastPage: number): string {
   if (page <= 1) {
-    return "Browse expert product reviews, in-depth comparisons, and buying guides at Smart Picks. Find the best products across every category with honest, data-driven analysis.";
+    return "Browse expert product reviews, in-depth comparisons, and buying guides at Automation Service. Find the best products across every category with honest, data-driven analysis.";
   }
-  return `Product reviews and buying guides — page ${page} of ${lastPage}. More comparisons and expert picks from the Smart Picks blog.`;
+  return `Product reviews and buying guides — page ${page} of ${lastPage}. More comparisons and expert picks from the Automation Service blog.`;
 }
 
 export function getPageNumbers(current: number, total: number): (number | "...")[] {

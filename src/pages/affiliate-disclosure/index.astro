@@ -6,9 +6,9 @@ import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
 const siteUrl = getSiteUrl(Astro.site);
 const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
 
-const title = "Affiliate Disclosure | Smart Picks";
+const title = "Affiliate Disclosure | Automation Service";
 const description =
-  "Read Smart Picks' affiliate disclosure explaining how referral links may generate commissions at no extra cost to you.";
+  "Read Automation Service' affiliate disclosure explaining how referral links may generate commissions at no extra cost to you.";
 
 const pageSchema = {
   "@context": "https://schema.org",
@@ -18,7 +18,7 @@ const pageSchema = {
   url: canonicalUrl,
   publisher: {
     "@type": "Organization",
-    name: "Smart Picks",
+    name: "Automation Service",
     url: `${siteUrl}/`
   }
 };
@@ -57,7 +57,7 @@ const breadcrumbSchema = {
 
     <div class="prose prose-slate mt-6 max-w-none">
       <p>
-        Smart Picks participates in affiliate programs. This means we may earn a commission when you purchase products through selected links on our website — at no additional cost to you.
+        Automation Service participates in affiliate programs. This means we may earn a commission when you purchase products through selected links on our website — at no additional cost to you.
       </p>
       <h2>What This Means for You</h2>
       <p>
@@ -73,12 +73,12 @@ const breadcrumbSchema = {
       </p>
       <h2>Third-Party Retailers</h2>
       <p>
-        Smart Picks does not control pricing, availability, or fulfillment on third-party retailer sites. Always verify current pricing and terms directly with the retailer before purchasing.
+        Automation Service does not control pricing, availability, or fulfillment on third-party retailer sites. Always verify current pricing and terms directly with the retailer before purchasing.
       </p>
     </div>
 
     <div class="mt-12 flex flex-wrap gap-4 border-t border-slate-200 pt-8 text-sm">
-      <a href="/about/" class="font-medium text-indigo-600 hover:underline">About Smart Picks →</a>
+      <a href="/about/" class="font-medium text-indigo-600 hover:underline">About Automation Service →</a>
       <a href="/privacy-policy/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Privacy Policy</a>
       <a href="/contact/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Contact</a>
       <a href="/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Home</a>

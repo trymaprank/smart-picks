@@ -32,7 +32,7 @@ const post = await getPostBySlug(slug);
 const siteUrl = getSiteUrl(Astro.site);
 const canonicalUrl = buildCanonicalUrl(Astro.site, `/blog/${slug}/`);
 
-let pageTitle = "Post not found | Smart Picks";
+let pageTitle = "Post not found | Automation Service";
 let description = "Post not found.";
 let imageUrl: string | undefined;
 let jsonLd: any[] = [];
@@ -43,7 +43,7 @@ let hasCons = false;
 let tocTree: TocItem[] = [];
 
 if (post) {
-  pageTitle = post.metaTitle || `${post.title} Review & Comparison | Smart Picks`;
+  pageTitle = post.metaTitle || `${post.title} Review & Comparison | Automation Service`;
   description = post.metaDescription || post.excerpt;
   imageUrl = post.featuredImage ? urlForImage(post.featuredImage, { width: 1200 }) ?? undefined : undefined;
 
@@ -85,7 +85,7 @@ if (post) {
         description: post.excerpt,
         review: {
           "@type": "Review",
-          author: { "@type": "Organization", name: "Smart Picks" },
+          author: { "@type": "Organization", name: "Automation Service" },
           datePublished: post.publishedAt,
           reviewRating: {
             "@type": "Rating",
@@ -133,16 +133,9 @@ if (post) {
       url: `${siteUrl}/about/`
     },
     publisher: {
-      // Google Article spec: publisher logo max 600×60px — logo.png is correct
       "@type": "Organization",
-      name: "Smart Picks",
+      name: "Automation Service",
       url: siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: `${siteUrl}/logo.png`,
-        width: 600,
-        height: 60
-      }
     },
     mainEntityOfPage: {
       "@type": "WebPage",

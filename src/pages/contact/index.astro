@@ -6,9 +6,9 @@ import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
 const siteUrl = getSiteUrl(Astro.site);
 const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
 
-const title = "Contact Smart Picks | Editorial & Business Inquiries";
+const title = "Contact Automation Service | Editorial & Business Inquiries";
 const description =
-  "Contact Smart Picks for editorial feedback, corrections, partnerships, or general questions about our product reviews.";
+  "Contact Automation Service for editorial feedback, corrections, partnerships, or general questions about our product reviews.";
 
 const contactSchema = {
   "@context": "https://schema.org",
@@ -18,7 +18,7 @@ const contactSchema = {
   url: canonicalUrl,
   publisher: {
     "@type": "Organization",
-    name: "Smart Picks",
+    name: "Automation Service",
     url: `${siteUrl}/`
   }
 };
@@ -69,12 +69,12 @@ const breadcrumbSchema = {
       </p>
       <h2>Corrections</h2>
       <p>
-        If you believe any information on Smart Picks is inaccurate or outdated, we encourage you to flag it. Editorial accuracy is a priority and we take correction requests seriously.
+        If you believe any information on Automation Service is inaccurate or outdated, we encourage you to flag it. Editorial accuracy is a priority and we take correction requests seriously.
       </p>
     </div>
 
     <div class="mt-12 flex flex-wrap gap-4 border-t border-slate-200 pt-8 text-sm">
-      <a href="/about/" class="font-medium text-indigo-600 hover:underline">About Smart Picks →</a>
+      <a href="/about/" class="font-medium text-indigo-600 hover:underline">About Automation Service →</a>
       <a href="/privacy-policy/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Privacy Policy</a>
       <a href="/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Home</a>
     </div>

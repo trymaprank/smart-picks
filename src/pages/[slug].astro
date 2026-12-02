@@ -22,7 +22,7 @@ const landing = await getLandingPageBySlug(slug);
 const siteUrl = getSiteUrl(Astro.site);
 const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
 
-const title = landing?.metaTitle ?? (landing ? `${landing.title} | Smart Picks` : "Not found | Smart Picks");
+const title = landing?.metaTitle ?? (landing ? `${landing.title} | Automation Service` : "Not found | Automation Service");
 const description = landing?.metaDescription ?? "";
 const imageUrl = landing?.featuredImage ? urlForImage(landing.featuredImage, { width: 1200 }) ?? undefined : undefined;
 
@@ -54,14 +54,8 @@ if (landing && hasSections) {
     image: imageUrl,
     publisher: {
       "@type": "Organization",
-      name: "Smart Picks",
+      name: "Automation Service",
       url: siteUrl,
-      logo: {
-        "@type": "ImageObject",
-        url: `${siteUrl}/logo.png`,
-        width: 600,
-        height: 60
-      }
     }
   };
 

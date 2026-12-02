@@ -14,7 +14,7 @@ export async function GET({ site }: { site?: string }) {
   }
 
   return rss({
-    title: "Smart Picks - Reviews & Comparisons",
+    title: "Automation Service - Reviews & Comparisons",
     description: "Latest product reviews and comparison guides.",
     site: siteUrl,
     items: posts.map((p: any) => ({

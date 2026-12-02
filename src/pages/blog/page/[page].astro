@@ -43,7 +43,7 @@ const canonicalUrl = getBlogListCanonicalUrl(siteUrl, currentPage);
 const hasPrev = currentPage > 1;
 const hasNext = currentPage < lastPage;
 
-const title = `Product Reviews & Buying Guides – Page ${currentPage} | Smart Picks Blog`;
+const title = `Product Reviews & Buying Guides – Page ${currentPage} | Automation Service Blog`;
 const description = getBlogListMetaDescription(currentPage, lastPage);
 
 const pageNumbers = getPageNumbers(currentPage, lastPage);
@@ -51,14 +51,13 @@ const pageNumbers = getPageNumbers(currentPage, lastPage);
 const blogSchema = {
   "@context": "https://schema.org",
   "@type": "Blog",
-  name: "Smart Picks Blog",
+  name: "Automation Service Blog",
   url: `${siteUrl}/blog/`,
   description,
   publisher: {
     "@type": "Organization",
-    name: "Smart Picks",
+    name: "Automation Service",
     url: `${siteUrl}/`,
-    logo: { "@type": "ImageObject", url: `${siteUrl}/logo.png`, width: 600, height: 60 },
   },
 };
 
@@ -79,7 +78,6 @@ const breadcrumbSchema = {
       title={title}
       description={description}
       canonicalUrl={canonicalUrl}
-      imageUrl={`${siteUrl}/logo.png`}
       ogType="website"
       jsonLd={[blogSchema, breadcrumbSchema]}
     />

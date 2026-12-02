@@ -25,23 +25,17 @@ const description =
 const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Smart Picks",
+  name: "Automation Service",
   url: siteHome,
   description,
 };
 
-// Organization Schema — logo + sameAs (YouTube)
+// Organization Schema — sameAs (YouTube)
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "Smart Picks",
+  name: "Automation Service",
   url: siteHome,
-  logo: {
-    "@type": "ImageObject",
-    url: `${siteUrl}/logo.png`,
-    width: 600,
-    height: 60
-  },
   sameAs: [
     "https://www.youtube.com/@SmartPicksDailys"
   ]
@@ -56,10 +50,9 @@ const popunderHtml = siteSettings?.homepagePopunderHtml?.trim() ?? "";
 <BaseLayout>
   <Fragment slot="head">
     <Seo
-      title="Product Reviews & Comparisons | Smart Picks"
+      title="Product Reviews & Comparisons | Automation Service"
       description={description}
       canonicalUrl={canonicalUrl}
-      imageUrl={`${siteUrl}/logo.png`}
       ogType="website"
       jsonLd={[websiteSchema, organizationSchema]}
     />
@@ -73,7 +66,7 @@ const popunderHtml = siteSettings?.homepagePopunderHtml?.trim() ?? "";
       <div class="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
         <div>
           <h1 class="text-3xl font-semibold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] sm:text-5xl">
-            Smart picks for your next product decision.
+            Automation Service for your next product decision.
           </h1>
           <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-200">
             Browse reviews, compare features, and find the option that matches your needs.

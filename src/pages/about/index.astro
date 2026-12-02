@@ -6,9 +6,9 @@ import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
 const siteUrl = getSiteUrl(Astro.site);
 const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
 
-const title = "About Smart Picks | Trusted Product Reviews";
+const title = "About Automation Service | Trusted Product Reviews";
 const description =
-  "Learn how Smart Picks researches, tests, and compares products to publish reliable buying guides and in-depth reviews across AI technology, health, and beauty.";
+  "Learn how Automation Service researches, tests, and compares products to publish reliable buying guides and in-depth reviews across AI technology, health, and beauty.";
 
 const aboutSchema = {
   "@context": "https://schema.org",
@@ -18,14 +18,8 @@ const aboutSchema = {
   url: canonicalUrl,
   publisher: {
     "@type": "Organization",
-    name: "Smart Picks",
+    name: "Automation Service",
     url: `${siteUrl}/`,
-    logo: {
-      "@type": "ImageObject",
-      url: `${siteUrl}/logo.png`,
-      width: 600,
-      height: 60
-    }
   }
 };
 
@@ -37,11 +31,11 @@ const authorSchema = {
   sameAs: ["https://www.youtube.com/@SmartPicksDailys"],
   worksFor: {
     "@type": "Organization",
-    name: "Smart Picks",
+    name: "Automation Service",
     url: `${siteUrl}/`
   },
   jobTitle: "Founder & Editor",
-  description: "Tuhin Khan is the founder and lead editor of Smart Picks, specializing in AI tools, health products, and beauty technology reviews."
+  description: "Tuhin Khan is the founder and lead editor of Automation Service, specializing in AI tools, health products, and beauty technology reviews."
 };
 
 const breadcrumbSchema = {
@@ -60,7 +54,6 @@ const breadcrumbSchema = {
       title={title}
       description={description}
       canonicalUrl={canonicalUrl}
-      imageUrl={`${siteUrl}/logo.png`}
       ogType="website"
       jsonLd={[aboutSchema, authorSchema, breadcrumbSchema]}
     />
@@ -75,11 +68,11 @@ const breadcrumbSchema = {
       </ol>
     </nav>
 
-    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">About Smart Picks</h1>
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">About Automation Service</h1>
 
     <div class="prose prose-slate mt-6 max-w-none">
       <p>
-        Smart Picks is an editorial product review website focused on helping readers make better buying decisions across AI technology, health, and beauty.
+        Automation Service is an editorial product review website focused on helping readers make better buying decisions across AI technology, health, and beauty.
       </p>
       <p>
         Our team reviews products across multiple categories, compares features, and highlights practical pros and cons so you can quickly evaluate what fits your needs — without wading through sponsored content or biased rankings.
@@ -87,7 +80,7 @@ const breadcrumbSchema = {
 
       <h2>Meet the Editor</h2>
       <p>
-        Smart Picks is founded and edited by <strong>Tuhin Khan</strong>, a content creator and product researcher with a focus on AI tools, health technology, and beauty products. Tuhin started Smart Picks to cut through biased rankings and give readers honest, research-driven buying guides they can actually trust.
+        Automation Service is founded and edited by <strong>Tuhin Khan</strong>, a content creator and product researcher with a focus on AI tools, health technology, and beauty products. Tuhin started Automation Service to cut through biased rankings and give readers honest, research-driven buying guides they can actually trust.
       </p>
 
       <h2>How We Create Reviews</h2>
@@ -102,7 +95,7 @@ const breadcrumbSchema = {
 
       <h2>Editorial Independence</h2>
       <p>
-        Smart Picks maintains full editorial independence. Affiliate relationships may exist on some product links, but they never influence our ratings, recommendations, or coverage decisions. You can read more in our <a href="/affiliate-disclosure/">Affiliate Disclosure</a>.
+        Automation Service maintains full editorial independence. Affiliate relationships may exist on some product links, but they never influence our ratings, recommendations, or coverage decisions. You can read more in our <a href="/affiliate-disclosure/">Affiliate Disclosure</a>.
       </p>
     </div>
 
