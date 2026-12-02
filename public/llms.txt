@@ -1,0 +1,37 @@
+# Automation Service
+
+> Automation Service (automationservice.shop) publishes expert product reviews, in-depth comparisons, and buying guides focused on AI technology — AI coding agents, chatbots, automation tools, and free ways to use leading AI models. Reviews are tested hands-on, with real costs, honest limits, and clear pros and cons.
+
+## Key Pages
+
+- [Home](https://automationservice.shop/)
+- [Blog](https://automationservice.shop/blog/)
+- [AI Technology](https://automationservice.shop/category/ai-technology/)
+- [About](https://automationservice.shop/about/)
+- [Contact](https://automationservice.shop/contact/)
+- [Affiliate Disclosure](https://automationservice.shop/affiliate-disclosure/)
+- [Privacy Policy](https://automationservice.shop/privacy-policy/)
+- [Terms and Conditions](https://automationservice.shop/terms-and-conditions/)
+
+## Reviews & Guides
+
+- [ChatGPT Pro Free 6 Months: Codex for Open Source](https://automationservice.shop/blog/chatgpt-pro-free-6-months-codex-open-source/)
+- [Free 32GB VRAM for Big AI Models: Kaggle + Ollama, No GPU Needed](https://automationservice.shop/blog/free-32gb-vram-kaggle-ollama/)
+- [Folk AI Telegram: Free Setup, One-Prompt Websites & Honest Limits](https://automationservice.shop/blog/folk-ai-telegram-free-setup/)
+- [OmniRush Setup Guide: Free AI Tokens and Your Own AI Coding Agent, A to Z](https://automationservice.shop/blog/omnirush-setup-guide-free-tokens/)
+- [Best AI Note-Taking Tools for Students in 2026](https://automationservice.shop/blog/best-ai-note-taking-tools-students/)
+- [Claude Code Free: Run It in Your Browser With Puter Terminal](https://automationservice.shop/blog/claude-code-free-puter-terminal/)
+- [ChatGPT Agents vs Claude Agents: Cost & Capabilities (2026)](https://automationservice.shop/blog/chatgpt-agents-vs-claude-agents/)
+- [OpenDots Setup on Windows: Build Your Own Free AI Agent Team on Your PC](https://automationservice.shop/blog/opendots-setup-free-ai-agent-team-windows/)
+- [Claude vs ChatGPT 2026: Best AI for Content, Code & Research](https://automationservice.shop/blog/claude-vs-chatgpt-2026/)
+- [Free Claude AI API Credits in 2026: Every Verified Path](https://automationservice.shop/blog/free-claude-ai-api-credits/)
+- [n8n in 2026: Real Costs, Cloud vs Self-Hosted, and Who Should Use It](https://automationservice.shop/blog/n8n-ai-automation-guide-2026/)
+- [Claude 5.5 & GPT-6 Free Without Subscription: Puter Setup We Tested](https://automationservice.shop/blog/claude-5-5-gpt-6-free-puter/)
+- [GPT-6 Astra Free & Unlimited: The Working Codex Setup We Tested](https://automationservice.shop/blog/gpt-6-astra-free-codex/)
+- [AI Automation for Business in 2026: Real Costs, What Works, and What to Skip](https://automationservice.shop/blog/ai-automation-business-2026/)
+- [Claude for SEO: Content Writing & Automation Guide (2026)](https://automationservice.shop/blog/claude-for-seo/)
+- [Top 10 No-Code AI Tools to Boost Daily Productivity (2026)](https://automationservice.shop/blog/no-code-ai-tools-productivity/)
+- [How to Use Claude AI for Free in 2026 (No Pro Needed)](https://automationservice.shop/blog/use-claude-ai-free-2026/)
+- [How to Use ChatGPT for Daily Life (2026 Guide)](https://automationservice.shop/blog/chatgpt-daily-life-guide/)
+- [Build an AI Agent with n8n: Step-by-Step 2026 Guide](https://automationservice.shop/blog/build-ai-agent-n8n/)
+- [10 Best AI Study Tools for Students in 2026](https://automationservice.shop/blog/best-ai-study-tools-students/)
