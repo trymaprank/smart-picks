@@ -1,0 +1,70 @@
+---
+export type Props = {
+  rating: number; // expected 0..10
+  className?: string;
+};
+
+const { rating, className = "" } = Astro.props as Props;
+const uid = Math.random().toString(16).slice(2);
+
+// Normalize 0..10 to 0..5 stars.
+const starValue = Math.max(0, Math.min(5, (Number(rating) || 0) / 2));
+
+function starFill(i: number) {
+  // i is 1-based star index.
+  const diff = starValue - (i - 1);
+  if (diff >= 1) return "full";
+  if (diff <= 0) return "none";
+  return "half";
+}
+
+const stars = [1, 2, 3, 4, 5].map((i) => ({
+  i,
+  fill: starFill(i)
+}));
+---
+
+<div class={`flex items-center gap-2 ${className}`} aria-label={`Rating: ${rating} out of 10`}>
+  <div class="flex items-center gap-1">
+    {stars.map(({ i, fill }) => {
+      const filled = fill === "full";
+      const half = fill === "half";
+
+      return (
+        <svg
+          key={i}
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          class="h-4 w-4"
+          fill={filled ? "currentColor" : "none"}
+          stroke="currentColor"
+          stroke-width="1.5"
+          style={half ? "color: rgb(15 23 42);" : undefined}
+        >
+          {half ? (
+            <>
+              <defs>
+                <linearGradient id={`half-grad-${uid}-${i}`} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="50%" stop-color="currentColor" />
+                  <stop offset="50%" stop-color="transparent" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+                fill={`url(#half-grad-${uid}-${i})`}
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            </>
+          ) : (
+            <path
+              d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+            />
+          )}
+        </svg>
+      );
+    })}
+  </div>
+  <div class="text-xs font-medium text-slate-700">{Number(rating).toFixed(1)}/10</div>
+</div>
+

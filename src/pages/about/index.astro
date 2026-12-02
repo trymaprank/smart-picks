@@ -1,0 +1,116 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.site);
+const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
+
+const title = "About Smart Picks | Trusted Product Reviews";
+const description =
+  "Learn how Smart Picks researches, tests, and compares products to publish reliable buying guides and in-depth reviews across AI technology, health, and beauty.";
+
+const aboutSchema = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  name: title,
+  description,
+  url: canonicalUrl,
+  publisher: {
+    "@type": "Organization",
+    name: "Smart Picks",
+    url: `${siteUrl}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/logo.png`,
+      width: 600,
+      height: 60
+    }
+  }
+};
+
+const authorSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Tuhin Khan",
+  url: `${siteUrl}/about/`,
+  sameAs: ["https://www.youtube.com/@SmartPicksDailys"],
+  worksFor: {
+    "@type": "Organization",
+    name: "Smart Picks",
+    url: `${siteUrl}/`
+  },
+  jobTitle: "Founder & Editor",
+  description: "Tuhin Khan is the founder and lead editor of Smart Picks, specializing in AI tools, health products, and beauty technology reviews."
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: "About", item: canonicalUrl }
+  ]
+};
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      imageUrl={`${siteUrl}/logo.png`}
+      ogType="website"
+      jsonLd={[aboutSchema, authorSchema, breadcrumbSchema]}
+    />
+  </Fragment>
+
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        <li><a href="/" class="hover:text-slate-900 transition-colors">Home</a></li>
+        <li class="text-slate-300">/</li>
+        <li class="text-slate-700">About</li>
+      </ol>
+    </nav>
+
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">About Smart Picks</h1>
+
+    <div class="prose prose-slate mt-6 max-w-none">
+      <p>
+        Smart Picks is an editorial product review website focused on helping readers make better buying decisions across AI technology, health, and beauty.
+      </p>
+      <p>
+        Our team reviews products across multiple categories, compares features, and highlights practical pros and cons so you can quickly evaluate what fits your needs — without wading through sponsored content or biased rankings.
+      </p>
+
+      <h2>Meet the Editor</h2>
+      <p>
+        Smart Picks is founded and edited by <strong>Tuhin Khan</strong>, a content creator and product researcher with a focus on AI tools, health technology, and beauty products. Tuhin started Smart Picks to cut through biased rankings and give readers honest, research-driven buying guides they can actually trust.
+      </p>
+
+      <h2>How We Create Reviews</h2>
+      <p>
+        We combine market research, technical analysis, customer feedback patterns, and category-specific benchmarks to produce clear, useful recommendations. Every review is built around what real buyers need to know before committing — including costs, tradeoffs, and practical use cases.
+      </p>
+
+      <h2>Our Goal</h2>
+      <p>
+        Our mission is simple: publish trustworthy, easy-to-read guides that save you time and improve purchase confidence. We cover AI tools and platforms, health and wellness products, and beauty and skincare — and we are always expanding.
+      </p>
+
+      <h2>Editorial Independence</h2>
+      <p>
+        Smart Picks maintains full editorial independence. Affiliate relationships may exist on some product links, but they never influence our ratings, recommendations, or coverage decisions. You can read more in our <a href="/affiliate-disclosure/">Affiliate Disclosure</a>.
+      </p>
+    </div>
+
+    <div class="mt-12 flex flex-wrap gap-4 border-t border-slate-200 pt-8 text-sm">
+      <a href="/blog/" class="font-medium text-indigo-600 hover:underline">Browse Reviews</a>
+      <a href="/category/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Explore Categories</a>
+      <a href="/contact/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Contact Us</a>
+      <a href="https://www.youtube.com/@SmartPicksDailys" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">YouTube Channel</a>
+    </div>
+  </section>
+</BaseLayout>

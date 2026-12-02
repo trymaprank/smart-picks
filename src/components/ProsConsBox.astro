@@ -1,0 +1,47 @@
+---
+export type Props = {
+  pros?: string[];
+  cons?: string[];
+};
+
+const raw = Astro.props as Props;
+const pros = Array.isArray(raw.pros) ? raw.pros.filter(Boolean) : [];
+const cons = Array.isArray(raw.cons) ? raw.cons.filter(Boolean) : [];
+---
+
+{pros.length || cons.length ? (
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    {pros.length ? (
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+        <div class="text-sm font-semibold text-emerald-900">Pros</div>
+        <ul class="mt-3 space-y-2 text-sm text-emerald-900">
+          {pros.map((p) => (
+            <li class="flex gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="mt-[2px] h-4 w-4 flex-none text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+              </svg>
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null}
+
+    {cons.length ? (
+      <div class="rounded-xl border border-rose-200 bg-rose-50 p-4">
+        <div class="text-sm font-semibold text-rose-900">Cons</div>
+        <ul class="mt-3 space-y-2 text-sm text-rose-900">
+          {cons.map((c) => (
+            <li class="flex gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="mt-[2px] h-4 w-4 flex-none text-rose-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+              </svg>
+              <span>{c}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null}
+  </div>
+) : null}
+

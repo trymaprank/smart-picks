@@ -1,0 +1,25 @@
+---
+import NewsListView from "../../components/NewsListView.astro";
+import { getAllNewsList } from "../../lib/sanity.client";
+import {
+  NEWS_FEATURED_BLOCK_SIZE,
+  getNewsGridPageCount,
+  sliceNewsGrid,
+} from "../../lib/paginationPaths";
+
+const allNews = await getAllNewsList();
+const featured = allNews[0] ?? null;
+const sidebar = allNews.slice(1, NEWS_FEATURED_BLOCK_SIZE);
+const gridItems = allNews.slice(NEWS_FEATURED_BLOCK_SIZE);
+const lastPage = getNewsGridPageCount(gridItems.length);
+const currentPage = 1;
+const grid = sliceNewsGrid(gridItems, currentPage);
+---
+
+<NewsListView
+  currentPage={currentPage}
+  lastPage={lastPage}
+  grid={grid}
+  featured={featured}
+  sidebar={sidebar}
+/>

@@ -1,0 +1,79 @@
+---
+import RatingStars from "./RatingStars.astro";
+import ProsConsBox from "./ProsConsBox.astro";
+import ProductButton from "./ProductButton.astro";
+import { srcSetForImage, urlForImage } from "../lib/sanity.image";
+
+export type Props = {
+  productTitle?: string;
+  productImage?: any;
+  price?: string;
+  rating?: number;
+  pros?: string[];
+  cons?: string[];
+  productLink?: string;
+};
+
+const {
+  productTitle,
+  productImage,
+  price,
+  rating,
+  pros = [],
+  cons = [],
+  productLink = ""
+} = Astro.props as Props;
+
+const imgSrc = productImage ? urlForImage(productImage, { width: 720 }) : null;
+const imgSrcSet = productImage ? srcSetForImage(productImage) : "";
+const hasPros = Array.isArray(pros) && pros.filter(Boolean).length > 0;
+const hasCons = Array.isArray(cons) && cons.filter(Boolean).length > 0;
+const hasProsOrCons = hasPros || hasCons;
+
+// Use Sanity alt text if available, fall back to productTitle
+const imgAlt = productImage?.alt || productTitle || "Product image";
+---
+
+<section class="rounded-2xl border border-slate-700/60 bg-slate-900/80 p-5 shadow-lg">
+  <div class="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+    <div class="flex-1">
+      {productImage ? (
+        <div class="overflow-hidden rounded-xl bg-slate-800">
+          <img
+            src={imgSrc ?? undefined}
+            srcset={imgSrcSet || undefined}
+            sizes="(max-width: 768px) 100vw, 520px"
+            alt={imgAlt}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="w-full object-contain"
+          />
+        </div>
+      ) : null}
+
+      <div class="mt-4">
+        {productTitle ? <h2 class="text-xl font-semibold tracking-tight text-white">{productTitle}</h2> : null}
+        <div class="mt-2">
+          {typeof rating === "number" ? <RatingStars rating={rating} /> : null}
+        </div>
+        {price ? <div class="mt-3 text-sm font-medium text-slate-200">{price}</div> : null}
+      </div>
+    </div>
+
+    {productLink ? (
+      <div class="w-full md:max-w-xs">
+        <div class="sticky top-[5.5rem] rounded-xl border border-slate-700 bg-slate-800/80 p-4">
+          <ProductButton href={productLink} label="Check Best Price" className="w-full" />
+          <div class="mt-3 text-xs text-slate-300">Updated pricing and availability on the retailer&apos;s page.</div>
+        </div>
+      </div>
+    ) : null}
+  </div>
+
+  {hasProsOrCons ? (
+    <div class="mt-6">
+      <ProsConsBox pros={pros} cons={cons} />
+    </div>
+  ) : null}
+</section>

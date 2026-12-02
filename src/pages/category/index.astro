@@ -1,0 +1,194 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
+import CategoryCard from "../../components/CategoryCard.astro";
+import { getAllCategories } from "../../lib/sanity.client";
+
+const categories = await getAllCategories();
+const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
+const siteUrl = Astro.site ? String(Astro.site).replace(/\/$/, "") : "https://automationservice.shop";
+const description = "Browse Smart Picks review categories. Expert product reviews across AI and technology, health and wellness, and beauty. Honest comparisons to help you buy smarter.";
+
+const categoryOverview = [
+  {
+    id: "ai-and-technology",
+    title: "AI and Technology",
+    description:
+      "Our AI and Technology category covers software platforms, automation tools, no-code builders, AI writing assistants, developer tools, and smart devices. Every review breaks down pricing, real-world performance, integration options, and who the product is best suited for. If you are evaluating AI tools for business productivity or personal projects, this category gives you the clear comparison data you need before committing."
+  },
+  {
+    id: "beauty",
+    title: "Beauty",
+    description:
+      "Our Beauty category evaluates skincare, haircare, cosmetic gadgets, and beauty devices across every price range. We review formulation quality, ingredient transparency, visible results, and long-term value. Whether you are building a skincare routine from scratch or looking for a specific tool like an LED therapy device or microcurrent facial tool, our beauty reviews provide the honest analysis you need to spend smarter."
+  },
+  {
+    id: "health-and-wellness",
+    title: "Health and Wellness",
+    description:
+      "The Health category includes reviews of supplements, fitness equipment, wellness devices, personal care products, and smart health technology. We assess ingredient quality, clinical evidence, build durability, and everyday usability. Our health reviews are written for anyone looking to invest in products that genuinely support their physical wellbeing, from daily vitamins to advanced fitness trackers and recovery tools."
+  }
+];
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: "Categories", item: canonicalUrl }
+  ]
+};
+
+const itemListSchema = categories.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Smart Picks Review Categories",
+      numberOfItems: categories.length,
+      itemListElement: categories.map((c: any, i: number) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: c.title,
+        url: `${siteUrl}/category/${c.slug}/`
+      }))
+    }
+  : null;
+
+const schemas = itemListSchema
+  ? [breadcrumbSchema, itemListSchema]
+  : [breadcrumbSchema];
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title="Review Categories | Smart Picks"
+      description={description}
+      canonicalUrl={canonicalUrl}
+      imageUrl={`${siteUrl}/logo.png`}
+      ogType="website"
+      jsonLd={schemas}
+    />
+  </Fragment>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-slate-800 bg-gradient-to-r from-[#0B1120] to-[#1E293B]">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+          <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+          <li class="text-slate-600">/</li>
+          <li class="text-slate-200">Categories</li>
+        </ol>
+      </nav>
+      <h1 class="text-3xl font-semibold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] sm:text-5xl">
+        Review Categories
+      </h1>
+      <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate-200">
+        Smart Picks organizes product reviews into focused categories so you can find exactly what you need. Each category covers a specific market with structured evaluations, honest comparisons, and practical buying guidance. Whether you are researching AI tools for work, health products for daily wellness, or beauty essentials for your routine, our reviews help you make informed purchase decisions without sifting through biased or sponsored content.
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:py-16">
+
+    <!-- Category overview: buttons + description card -->
+    <div class="mb-12" data-category-overview>
+
+      <!-- Tab buttons -->
+      <div class="mb-4 flex flex-nowrap gap-2 overflow-x-auto sm:gap-3">
+        {categoryOverview.map((item, index) => (
+          <button
+            type="button"
+            class:list={[
+              "category-trigger shrink-0 whitespace-nowrap rounded-full border border-slate-500/40 bg-[#0B1120]/90 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-sky-400/70 hover:bg-[#111C31]/90 hover:text-white sm:px-4 sm:py-2 sm:text-base",
+              index === 0 && "border-sky-400/70 bg-[#13213A]/90 text-white"
+            ]}
+            data-overview-id={item.id}
+            data-overview-description={item.description}
+            aria-controls="category-overview-description"
+            aria-selected={index === 0 ? "true" : "false"}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+
+      <!-- Description card — same min-height as category cards below -->
+      <div
+        id="category-overview-description"
+        class="min-h-[220px] rounded-2xl border border-[#3d6fb0] bg-gradient-to-br from-[#1b3f72] via-[#1a3560] to-[#132949] p-6 text-sm leading-relaxed text-slate-100 shadow-lg sm:text-base"
+      >
+        {categoryOverview[0].description}
+      </div>
+
+      <!-- SEO: all descriptions always in DOM, hidden visually -->
+      <div class="sr-only" aria-hidden="true">
+        {categoryOverview.map((item) => (
+          <p>{item.description}</p>
+        ))}
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-slate-600">
+        Each category is updated regularly with new reviews and buying guides. Browse the categories below to explore our latest product evaluations and find the right product for your needs and budget.
+      </p>
+    </div>
+
+    <!-- Category cards grid -->
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {categories.length ? (
+        categories.map((c: any) => <CategoryCard category={c} />)
+      ) : (
+        <div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+          No categories yet. Create <code>category</code> documents in Sanity.
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const wrappers = document.querySelectorAll("[data-category-overview]");
+
+  wrappers.forEach((wrapper) => {
+    const descriptionEl = wrapper.querySelector("#category-overview-description");
+    const triggers = wrapper.querySelectorAll(".category-trigger");
+
+    if (!descriptionEl || !triggers.length) return;
+
+    const setActive = (trigger: Element) => {
+      const nextDescription =
+        (trigger as HTMLElement).dataset.overviewDescription ?? "";
+      descriptionEl.textContent = nextDescription;
+
+      triggers.forEach((item) => {
+        item.setAttribute("aria-selected", "false");
+        item.classList.remove("border-sky-400/70", "bg-[#13213A]/90", "text-white");
+      });
+
+      trigger.setAttribute("aria-selected", "true");
+      trigger.classList.add("border-sky-400/70", "bg-[#13213A]/90", "text-white");
+    };
+
+    const findTrigger = (target: EventTarget | null): Element | null => {
+      if (!(target instanceof Element)) return null;
+      return target.closest(".category-trigger");
+    };
+
+    wrapper.addEventListener("mouseover", (event) => {
+      const trigger = findTrigger(event.target);
+      if (trigger) setActive(trigger);
+    });
+
+    wrapper.addEventListener("focusin", (event) => {
+      const trigger = findTrigger(event.target);
+      if (trigger) setActive(trigger);
+    });
+
+    wrapper.addEventListener("click", (event) => {
+      const trigger = findTrigger(event.target);
+      if (trigger) setActive(trigger);
+    });
+  });
+</script>

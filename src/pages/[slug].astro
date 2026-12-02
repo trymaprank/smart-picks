@@ -1,0 +1,112 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Seo from "../components/Seo.astro";
+import LandingSections from "../components/landing/LandingSections.astro";
+import { getLandingPageBySlug, getLandingSlugs } from "../lib/sanity.client";
+import { urlForImage } from "../lib/sanity.image";
+import { resolveLandingShellClasses } from "../lib/landingTheme";
+import { RESERVED_ROOT_SLUGS } from "../lib/reservedSlugs";
+import { buildCanonicalUrl, getSiteUrl } from "../lib/seo";
+
+export async function getStaticPaths() {
+  const rows = await getLandingSlugs();
+  return rows
+    .map((r: any) => String(r?.slug ?? "").trim())
+    .filter((s) => s && !RESERVED_ROOT_SLUGS.has(s))
+    .map((slug) => ({ params: { slug } }));
+}
+
+const slug = String(Astro.params.slug ?? "");
+const landing = await getLandingPageBySlug(slug);
+
+const siteUrl = getSiteUrl(Astro.site);
+const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
+
+const title = landing?.metaTitle ?? (landing ? `${landing.title} | Smart Picks` : "Not found | Smart Picks");
+const description = landing?.metaDescription ?? "";
+const imageUrl = landing?.featuredImage ? urlForImage(landing.featuredImage, { width: 1200 }) ?? undefined : undefined;
+
+// Noindex if: page not found OR no sections at all
+const hasSections = Array.isArray(landing?.sections) && landing.sections.length > 0;
+const shouldNoindex = !landing || !hasSections;
+const robotsMeta = shouldNoindex ? "noindex,nofollow" : undefined;
+
+const shell = landing
+  ? resolveLandingShellClasses({
+      themePreset: landing.themePreset,
+      backgroundColor: landing.backgroundColor,
+      textColor: landing.textColor,
+      buttonColor: landing.buttonColor,
+      sectionSpacing: landing.sectionSpacing,
+      textAlignment: landing.textAlignment
+    })
+  : { shell: "", proseInvert: "" };
+
+// Schema — only when page has content
+const landingSchemas: any[] = [];
+if (landing && hasSections) {
+  const webPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    url: canonicalUrl,
+    image: imageUrl,
+    publisher: {
+      "@type": "Organization",
+      name: "Smart Picks",
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/logo.png`,
+        width: 600,
+        height: 60
+      }
+    }
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: landing.title, item: canonicalUrl }
+    ]
+  };
+
+  landingSchemas.push(webPageSchema, breadcrumbSchema);
+}
+---
+
+<BaseLayout landingNavOnlyHome={true}>
+  <Fragment slot="head">
+    <Seo
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      imageUrl={imageUrl}
+      ogType="website"
+      jsonLd={landingSchemas.length ? landingSchemas : undefined}
+      robots={robotsMeta}
+    />
+  </Fragment>
+
+  {landing ? (
+    <div class={shell.shell}>
+      <LandingSections
+        sections={landing.sections}
+        productLink={String(landing.productLink ?? "")}
+        featuredImage={landing.featuredImage}
+        sectionSpacing={landing.sectionSpacing}
+        textAlignment={landing.textAlignment}
+        buttonColor={landing.buttonColor}
+        proseInvert={shell.proseInvert}
+      />
+    </div>
+  ) : (
+    <section class="mx-auto max-w-3xl px-4 py-12">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Not found</h1>
+      <p class="mt-2 text-sm text-slate-600">This landing page slug is not published in Sanity (or it conflicts with a reserved route).</p>
+    </section>
+  )}
+</BaseLayout>

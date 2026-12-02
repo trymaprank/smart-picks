@@ -1,0 +1,149 @@
+---
+import ComparisonTable from "./ComparisonTable.astro";
+
+export type Props = {
+  title?: string;
+  products: Array<{
+    title: string;
+    externalUrl?: string;
+  }>;
+  rows: Array<{
+    label: string;
+    values: string[];
+  }>;
+  defaultSortRowIndex?: number;
+};
+
+const {
+  title = "Comparison",
+  products = [],
+  rows = [],
+  defaultSortRowIndex = 0
+} = Astro.props as Props;
+
+const uid = Math.random().toString(16).slice(2);
+---
+
+<section aria-label={`${title} - interactive`} data-compare-interactive={uid}>
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="text-sm text-slate-600">Sort products by a row value.</div>
+    <div class="flex items-center gap-2">
+      <label class="text-sm font-medium text-slate-700" for={`sort-${uid}`}>Sort by</label>
+      <select
+        id={`sort-${uid}`}
+        class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
+        data-sort-select
+      >
+        {rows.map((r, idx) => (
+          <option value={idx} selected={idx === defaultSortRowIndex}>
+            {r.label}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+        data-direction-button
+        aria-label="Toggle sort direction"
+      >
+        Desc
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <ComparisonTable title={title} products={products} rows={rows} />
+  </div>
+
+  <script>
+    const root = document.querySelector('[data-compare-interactive="${uid}"]');
+    if (!root) throw new Error("ComparisonTableInteractive: root not found");
+
+    const table = root.querySelector("table");
+    if (!table) throw new Error("ComparisonTableInteractive: table not found");
+
+    const sortSelect = root.querySelector("[data-sort-select]");
+    const directionButton = root.querySelector("[data-direction-button]");
+
+    let direction = "desc";
+
+    function parseValue(text) {
+      // Attempt to parse numeric values for sorting; fallback to string length.
+      const cleaned = String(text ?? "").trim().replace(/[^0-9.+-]/g, "");
+      const num = Number(cleaned);
+      if (!Number.isNaN(num) && cleaned.length) return num;
+      return Number.NEGATIVE_INFINITY;
+    }
+
+    function sortColumns() {
+      const rowIndex = Number(sortSelect?.value ?? 0);
+      const selectedRow = table.querySelector(`tbody tr[data-row-index="${rowIndex}"]`);
+      if (!selectedRow) return;
+
+      const productHeaderThs = Array.from(table.querySelectorAll("thead th[data-col-index]"));
+      const featureTh = table.querySelector("thead th:not([data-col-index])");
+      if (!featureTh) return;
+
+      const productThMap = new Map(
+        productHeaderThs.map((th) => [Number(th.dataset.colIndex), th])
+      );
+
+      const valueTds = Array.from(selectedRow.querySelectorAll("td[data-col-index]"));
+      const columns = valueTds.map((td) => ({
+        colIndex: Number(td.dataset.colIndex),
+        value: parseValue(td.textContent)
+      }));
+
+      columns.sort((a, b) => {
+        const diff = a.value - b.value;
+        return direction === "asc" ? diff : -diff;
+      });
+
+      const orderedColIndices = columns.map((c) => c.colIndex);
+
+      // Reorder header
+      const productThsInOrder = orderedColIndices
+        .map((idx) => productThMap.get(idx))
+        .filter(Boolean);
+
+      productThsInOrder.forEach((th) => th.remove());
+      const headerRow = table.querySelector("thead tr");
+      productThsInOrder.forEach((th) => headerRow.appendChild(th));
+      // Ensure featureTh remains first
+      if (headerRow.firstElementChild !== featureTh) {
+        featureTh.remove();
+        headerRow.insertBefore(featureTh, headerRow.firstChild);
+      }
+
+      // Reorder each body row's value cells
+      const bodyRows = Array.from(table.querySelectorAll("tbody tr[data-row-index]"));
+      bodyRows.forEach((tr) => {
+        const labelTd = tr.querySelector("td:not([data-col-index])");
+        const valueTdMap = new Map(
+          Array.from(tr.querySelectorAll("td[data-col-index]")).map((td) => [Number(td.dataset.colIndex), td])
+        );
+
+        const productTdInOrder = orderedColIndices
+          .map((idx) => valueTdMap.get(idx))
+          .filter(Boolean);
+
+        productTdInOrder.forEach((td) => td.remove());
+        productTdInOrder.forEach((td) => tr.appendChild(td));
+        // Ensure label stays first
+        if (tr.firstElementChild !== labelTd) {
+          labelTd.remove();
+          tr.insertBefore(labelTd, tr.firstChild);
+        }
+      });
+    }
+
+    sortSelect.addEventListener("change", sortColumns);
+    directionButton.addEventListener("click", () => {
+      direction = direction === "desc" ? "asc" : "desc";
+      directionButton.textContent = direction === "desc" ? "Desc" : "Asc";
+      sortColumns();
+    });
+  </script>
+</section>
+

@@ -1,0 +1,70 @@
+---
+import { urlForImage } from "../lib/sanity.image";
+
+export type Props = {
+  news: {
+    title: string;
+    slug: string;
+    excerpt: string;
+    featuredImage?: any;
+    publishedAt?: string;
+    _createdAt?: string;
+  };
+  size?: "small" | "medium";
+};
+
+const { news, size = "medium" } = Astro.props as Props;
+
+const imgSrc = news.featuredImage ? urlForImage(news.featuredImage, { width: size === "small" ? 400 : 800 }) : null;
+const newsUrl = `/news/${news.slug}/`;
+const dateStr = news.publishedAt || news._createdAt
+  ? new Date(news.publishedAt || news._createdAt!).toLocaleDateString("en-US", {
+      month: "short", day: "numeric", year: "numeric"
+    })
+  : null;
+---
+
+{size === "small" ? (
+  <article class="group flex gap-3 py-3">
+    {imgSrc && (
+      <a href={newsUrl} class="flex-shrink-0">
+        <img
+          src={imgSrc}
+          alt={news.title}
+          width="72"
+          height="54"
+          class="h-[54px] w-[72px] rounded-lg object-cover transition duration-200 group-hover:opacity-90"
+          loading="lazy"
+        />
+      </a>
+    )}
+    <div class="min-w-0">
+      <h3 class="text-sm font-semibold leading-tight text-slate-900 line-clamp-2 group-hover:text-indigo-700 transition-colors">
+        <a href={newsUrl}>{news.title}</a>
+      </h3>
+      {dateStr && <p class="mt-1 text-xs text-slate-400">{dateStr}</p>}
+    </div>
+  </article>
+) : (
+  <article class="group overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:shadow-md">
+    {imgSrc && (
+      <a href={newsUrl} class="block aspect-[16/9] overflow-hidden bg-slate-100">
+        <img
+          src={imgSrc}
+          alt={news.title}
+          class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+          loading="lazy"
+        />
+      </a>
+    )}
+    <div class="p-4">
+      <h3 class="text-sm font-semibold leading-snug text-slate-900 line-clamp-2 group-hover:text-indigo-700 transition-colors">
+        <a href={newsUrl}>{news.title}</a>
+      </h3>
+      {news.excerpt && (
+        <p class="mt-2 text-xs leading-relaxed text-slate-500 line-clamp-2">{news.excerpt}</p>
+      )}
+      {dateStr && <p class="mt-3 text-xs text-slate-400">{dateStr}</p>}
+    </div>
+  </article>
+)}

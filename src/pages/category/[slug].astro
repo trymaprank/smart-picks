@@ -1,0 +1,170 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import PostCard from "../../components/PostCard.astro";
+import { getCategoryBySlug, getCategorySlugs, getPostsByCategory } from "../../lib/sanity.client";
+import { portableTextToHtml } from "../../lib/portableText";
+import { buildCanonicalUrl } from "../../lib/seo";
+
+export async function getStaticPaths() {
+  const slugs = await getCategorySlugs();
+  return slugs.map((c: any) => ({ params: { slug: String(c.slug) } }));
+}
+
+const slug = String(Astro.params.slug);
+const category = await getCategoryBySlug(slug);
+const posts = category ? await getPostsByCategory(slug) : [];
+
+const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
+
+// ── Category SEO — all from Sanity CMS ─────────────────────────────────────
+// No hardcoded content. Title, Meta, Description all from Sanity.
+// Render portable text description (H2, H3, bold, italic supported)
+let descText = "";
+if (Array.isArray(category?.description) && category.description.length > 0) {
+  descText = portableTextToHtml(category.description);
+} else if (typeof category?.description === "string") {
+  descText = category.description;
+}
+
+const introData = {
+  headline: category?.metaTitle || `${category?.title ?? "Category"} Reviews & Comparisons`,
+  intro: descText,
+  metaDesc: category?.metaDescription || `Browse expert ${category?.title ?? ""} reviews and comparisons at Smart Picks.`
+};
+
+const pageTitle = category
+  ? `${introData.headline} | Smart Picks`
+  : "Category not found | Smart Picks";
+
+// ── JSON-LD: BreadcrumbList + ItemList ──────────────────────────────────────
+const siteUrl = Astro.site ? String(Astro.site).replace(/\/$/, "") : "https://automationservice.shop";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: "Categories", item: `${siteUrl}/category/` },
+    { "@type": "ListItem", position: 3, name: category?.title ?? slug, item: canonicalUrl }
+  ]
+};
+
+const itemListSchema = posts.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: introData.headline,
+      numberOfItems: posts.length,
+      itemListElement: posts.map((p: any, i: number) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: `${siteUrl}/blog/${p.slug}/`,
+        name: p.title
+      }))
+    }
+  : null;
+
+const schemas: any[] = [breadcrumbSchema];
+if (itemListSchema) schemas.push(itemListSchema);
+// ─────────────────────────────────────────────────────────────────────────────
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title={pageTitle}
+      description={introData.metaDesc}
+      canonicalUrl={canonicalUrl}
+      ogType="website"
+      jsonLd={schemas}
+      robots={category ? undefined : "noindex,nofollow"}
+    />
+  </Fragment>
+
+  {/* Hero Section */}
+  <section class="relative overflow-hidden border-b border-slate-800 bg-gradient-to-r from-[#0B1120] to-[#1E293B]">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+          <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+          <li class="text-slate-600">/</li>
+          <li><a href="/category/" class="hover:text-white transition-colors">Categories</a></li>
+          <li class="text-slate-600">/</li>
+          <li class="text-slate-200">{category?.title ?? slug}</li>
+        </ol>
+      </nav>
+
+      <h1 class="text-3xl font-semibold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] sm:text-5xl">
+        {introData.headline}
+      </h1>
+
+      <div class="mt-5 max-w-3xl">
+        <div class="group/intro relative" tabindex="0" aria-label="Category description preview. Hover or tap to expand full details.">
+          <div
+            class="category-intro prose prose-invert text-base leading-relaxed text-slate-300 max-h-[180px] overflow-hidden transition-[max-height] duration-300 ease-out group-hover/intro:max-h-[10000px] group-hover/intro:overflow-visible group-focus-within/intro:max-h-[10000px] group-focus-within/intro:overflow-visible"
+            set:html={introData.intro}
+          />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#13203a] to-transparent transition-opacity duration-300 group-hover/intro:opacity-0 group-focus-within/intro:opacity-0"></div>
+        </div>
+        <p class="mt-2 text-sm font-semibold tracking-wide text-slate-300">
+          Hover or click to read full category details
+        </p>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <span class="inline-flex items-center rounded-full bg-slate-700/60 px-4 py-1.5 text-sm font-medium text-slate-200">
+          {posts.length} {posts.length === 1 ? "Review" : "Reviews"}
+        </span>
+        <a href="/blog/" class="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+          ← All Reviews
+        </a>
+        <a href="/" class="text-sm font-medium text-slate-400 hover:text-white transition-colors">
+          Home
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Posts Grid */}
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+    {posts.length ? (
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((p: any) => (
+          <PostCard
+            post={{
+              title: p.title,
+              slug: p.slug,
+              excerpt: p.excerpt,
+              featuredImage: p.featuredImage,
+              productLink: p.productLink
+            }}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+        <p class="text-sm text-slate-600">No reviews in this category yet.</p>
+        <a href="/blog/" class="mt-4 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Browse all reviews →
+        </a>
+      </div>
+    )}
+
+    {posts.length > 0 && (
+      <div class="mt-12 border-t border-slate-200 pt-8 flex flex-wrap gap-4 text-sm">
+        <a href="/category/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">
+          ← All Categories
+        </a>
+        <a href="/blog/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">
+          Latest Reviews
+        </a>
+        <a href="/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">
+          Home
+        </a>
+      </div>
+    )}
+  </div>
+</BaseLayout>

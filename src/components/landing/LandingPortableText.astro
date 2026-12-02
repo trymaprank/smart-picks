@@ -1,0 +1,15 @@
+---
+import { portableTextToHtml } from "../../lib/portableText";
+
+export type Props = {
+  content: any;
+  className?: string;
+};
+
+const { content, className = "" } = Astro.props as Props;
+const html = portableTextToHtml(content);
+---
+
+<div class={`prose prose-slate max-w-none ${className}`.trim()}>
+  <div set:html={html} />
+</div>

@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Table responsive — only scroll on mobile */
+@media (max-width: 768px) {
+  .prose div.overflow-x-auto,
+  .prose-slate div.overflow-x-auto {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .prose table,
+  .prose-slate table {
+    min-width: 500px;
+  }
+}
+
+/* Desktop — table stays full width, text wraps normally */
+@media (min-width: 769px) {
+  .prose table,
+  .prose-slate table {
+    width: 100%;
+  }
+}

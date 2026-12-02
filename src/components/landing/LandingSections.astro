@@ -1,0 +1,370 @@
+---
+import ProductButton from "../ProductButton.astro";
+import LandingImage from "./LandingImage.astro";
+import LandingPortableText from "./LandingPortableText.astro";
+import {
+  resolveLandingButtonClass,
+  resolveLandingSectionSpacingClass,
+  resolveLandingTextAlignClass
+} from "../../lib/landingTheme";
+
+export type Props = {
+  sections: any[] | null | undefined;
+  productLink: string;
+  featuredImage?: any;
+  sectionSpacing?: string;
+  textAlignment?: string;
+  buttonColor?: string;
+  proseInvert?: string;
+};
+
+const {
+  sections,
+  productLink,
+  featuredImage,
+  sectionSpacing,
+  textAlignment,
+  buttonColor,
+  proseInvert = ""
+} = Astro.props as Props;
+
+const sectionPad = resolveLandingSectionSpacingClass(sectionSpacing);
+const align = resolveLandingTextAlignClass(textAlignment);
+const btnClass = resolveLandingButtonClass(buttonColor);
+---
+
+{Array.isArray(sections)
+  ? sections.map((section) => {
+      if (!section?._type) return null;
+
+      switch (section._type) {
+        case "heroSection": {
+          const hasAnything =
+            section.headline ||
+            section.subheadline ||
+            (Array.isArray(section.body) && section.body.length) ||
+            section.heroImage;
+          if (!hasAnything) return null;
+
+          return (
+            <section class={`${sectionPad} border-b border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4 ${align}`}>
+                {section.headline ? (
+                  <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">{section.headline}</h1>
+                ) : null}
+                {section.subheadline ? <p class="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">{section.subheadline}</p> : null}
+                {Array.isArray(section.body) && section.body.length ? (
+                  <div class="mt-6">
+                    <LandingPortableText content={section.body} className={proseInvert} />
+                  </div>
+                ) : null}
+
+                {section.heroImage ? (
+                  <div class="mt-8">
+                    <LandingImage image={section.heroImage} alt={section.heroImage?.alt} imageStyles={section.imageStyles} />
+                  </div>
+                ) : null}
+
+                {section.showProductCta && productLink ? (
+                  <div class="mt-8">
+                    <ProductButton href={productLink} label="Check Best Price" className={btnClass} />
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          );
+        }
+
+        case "featureGridSection": {
+          const feats = Array.isArray(section.features) ? section.features.filter(Boolean) : [];
+          if (!section.headline && feats.length === 0) return null;
+
+          return (
+            <section class={`${sectionPad} border-b border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4 ${align}`}>
+                {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                {feats.length ? (
+                  <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {feats.map((f: any, idx: number) => (
+                      <div class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+                        {f?.title ? <div class="text-sm font-semibold">{f.title}</div> : null}
+                        {Array.isArray(f?.description) && f.description.length ? (
+                          <div class="mt-3">
+                            <LandingPortableText content={f.description} className={proseInvert} />
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          );
+        }
+
+        case "imageTextSection": {
+          const hasAnything = section.headline || (Array.isArray(section.body) && section.body.length) || section.image;
+          if (!hasAnything) return null;
+
+          const imageRight = String(section.imageAlignment ?? "left") === "right";
+          const grid = imageRight ? "lg:grid-cols-2 lg:grid-flow-dense" : "lg:grid-cols-2";
+
+          return (
+            <section class={`${sectionPad} border-b border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4`}>
+                <div class={`grid grid-cols-1 items-center gap-10 ${grid}`}>
+                  <div class={`${align} ${imageRight ? "lg:col-start-2" : ""}`}>
+                    {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                    {Array.isArray(section.body) && section.body.length ? (
+                      <div class="mt-4">
+                        <LandingPortableText content={section.body} className={proseInvert} />
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {section.image ? (
+                    <div class={imageRight ? "lg:col-start-1 lg:row-start-1" : ""}>
+                      <LandingImage image={section.image} alt={section.image?.alt} imageStyles={section.imageStyles} />
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+          );
+        }
+
+        case "productBoxSection": {
+          const image = section.productImage ?? featuredImage;
+          const hasAnything =
+            section.headline ||
+            (Array.isArray(section.body) && section.body.length) ||
+            image ||
+            section.price ||
+            typeof section.rating === "number" ||
+            (Array.isArray(section.pros) && section.pros.filter(Boolean).length) ||
+            (Array.isArray(section.cons) && section.cons.filter(Boolean).length);
+          if (!hasAnything) return null;
+
+          const pros = Array.isArray(section.pros) ? section.pros.filter(Boolean) : [];
+          const cons = Array.isArray(section.cons) ? section.cons.filter(Boolean) : [];
+
+          return (
+            <section class={`${sectionPad} border-b border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4 ${align}`}>
+                <div class="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-8">
+                  <div class="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:items-center">
+                    <div class="lg:col-span-3">
+                      {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                      {Array.isArray(section.body) && section.body.length ? (
+                        <div class="mt-4">
+                          <LandingPortableText content={section.body} className={proseInvert} />
+                        </div>
+                      ) : null}
+
+                      {section.price ? <div class="mt-4 text-sm font-semibold opacity-90">{section.price}</div> : null}
+
+                      {typeof section.rating === "number" ? (
+                        <div class="mt-3 text-sm font-semibold opacity-90">{Number(section.rating).toFixed(1)} / 10</div>
+                      ) : null}
+
+                      {pros.length ? (
+                        <div class="mt-6">
+                          <div class="text-sm font-semibold">Pros</div>
+                          <ul class="mt-2 space-y-2 text-sm opacity-90">
+                            {pros.map((p: string) => (
+                              <li class="flex gap-2">
+                                <span class="mt-1 h-1.5 w-1.5 flex-none rounded-full bg-emerald-300" />
+                                <span>{p}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+
+                      {cons.length ? (
+                        <div class="mt-6">
+                          <div class="text-sm font-semibold">Cons</div>
+                          <ul class="mt-2 space-y-2 text-sm opacity-90">
+                            {cons.map((c: string) => (
+                              <li class="flex gap-2">
+                                <span class="mt-1 h-1.5 w-1.5 flex-none rounded-full bg-rose-300" />
+                                <span>{c}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div class="lg:col-span-2">
+                      {image ? (
+                        <LandingImage image={image} alt={image?.alt} imageStyles={section.imageStyles} sizes="(max-width: 768px) 100vw, 420px" />
+                      ) : null}
+
+                      {productLink ? (
+                        <div class="mt-6">
+                          <ProductButton href={productLink} label="Check Best Price" className={`w-full ${btnClass}`.trim()} />
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        }
+
+        case "faqSection": {
+          const faqs = Array.isArray(section.faqs) ? section.faqs.filter((f: any) => f?.question || (Array.isArray(f?.answer) && f.answer.length)) : [];
+          if (!section.headline && faqs.length === 0) return null;
+
+          return (
+            <section class={`${sectionPad} border-b border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4 ${align}`}>
+                {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                {faqs.length ? (
+                  <div class="mt-8 divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/5">
+                    {faqs.map((f: any, idx: number) => (
+                      <div class="p-6">
+                        {f?.question ? <div class="text-sm font-semibold">{f.question}</div> : null}
+                        {Array.isArray(f?.answer) && f.answer.length ? (
+                          <div class="mt-3">
+                            <LandingPortableText content={f.answer} className={proseInvert} />
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          );
+        }
+
+        case "testimonialSection": {
+          const items = Array.isArray(section.testimonials) ? section.testimonials.filter((t: any) => t?.quote || t?.name) : [];
+          if (!section.headline && items.length === 0) return null;
+
+          return (
+            <section class={`${sectionPad} border-b border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4 ${align}`}>
+                {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                {items.length ? (
+                  <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+                    {items.map((t: any, idx: number) => (
+                      <figure class="rounded-3xl border border-white/10 bg-white/5 p-6">
+                        {t?.quote ? <blockquote class="text-sm leading-relaxed opacity-90">“{t.quote}”</blockquote> : null}
+                        <figcaption class="mt-4 text-sm">
+                          <div class="font-semibold">{t?.name ?? ""}</div>
+                          {t?.role ? <div class="mt-1 text-xs opacity-80">{t.role}</div> : null}
+                          {typeof t?.rating === "number" ? <div class="mt-2 text-xs font-semibold opacity-80">{Number(t.rating).toFixed(1)} / 10</div> : null}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          );
+        }
+
+        case "ctaBannerSection": {
+          const hasAnything = section.headline || (Array.isArray(section.body) && section.body.length) || section.backgroundImage;
+          if (!hasAnything) return null;
+
+          return (
+            <section class={`${sectionPad}`}>
+              <div class="mx-auto max-w-6xl px-4">
+                <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-indigo-600/40 via-fuchsia-600/25 to-rose-600/25 p-8 sm:p-10">
+                  {section.backgroundImage ? (
+                    <div class="pointer-events-none absolute inset-0 opacity-30">
+                      <LandingImage
+                        image={section.backgroundImage}
+                        alt={section.backgroundImage?.alt}
+                        imageStyles={section.imageStyles}
+                        sizes="100vw"
+                        widths={[768, 1200, 1600]}
+                        imgClassName="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+
+                  <div class={`relative ${align}`}>
+                    {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                    {(Array.isArray(section.body) && section.body.length) ? (
+                      <div class="mt-4">
+                        <LandingPortableText content={section.body} className={proseInvert} />
+                      </div>
+                    ) : null}
+
+                    {section.showProductCta && productLink ? (
+                      <div class="mt-6">
+                        <ProductButton href={productLink} label="Check Best Price" className={btnClass} />
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        }
+
+        case "finalCtaSection": {
+          const hasAnything = section.headline || (Array.isArray(section.body) && section.body.length);
+          if (!hasAnything) return null;
+
+          return (
+            <section class={`${sectionPad} border-t border-white/10`}>
+              <div class={`mx-auto max-w-6xl px-4 ${align}`}>
+                {section.headline ? <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{section.headline}</h2> : null}
+                {(Array.isArray(section.body) && section.body.length) ? (
+                  <div class="mt-4">
+                    <LandingPortableText content={section.body} className={proseInvert} />
+                  </div>
+                ) : null}
+
+                {section.showProductCta && productLink ? (
+                  <div class="mt-6">
+                    <ProductButton href={productLink} label="Check Best Price" className={btnClass} />
+                  </div>
+                ) : null}
+              </div>
+            </section>
+          );
+        }
+
+        case "rawHtmlSection": {
+          if (!section.code) return null;
+          const pos = section.buttonPosition || "bottom";
+          const offerBtn = productLink ? (
+            <div class="my-6 flex justify-center">
+              <a
+                href={productLink}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;font-size:17px;font-weight:700;padding:16px 36px;border-radius:50px;text-decoration:none;box-shadow:0 4px 24px rgba(249,115,22,0.45);letter-spacing:0.02em;transition:transform 0.15s,box-shadow 0.15s;"
+                onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 32px rgba(249,115,22,0.55)';"
+                onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 24px rgba(249,115,22,0.45)';"
+              >
+                🎁 Get Offer
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
+                </svg>
+              </a>
+            </div>
+          ) : null;
+
+          return (
+            <div>
+              {pos === "top" && offerBtn}
+              <div set:html={section.code} />
+              {(pos === "middle" || pos === "bottom") && offerBtn}
+            </div>
+          );
+        }
+
+        default:
+          return null;
+      }
+    })
+  : null}

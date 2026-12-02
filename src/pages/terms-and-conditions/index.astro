@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.site);
+const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
+
+const title = "Terms and Conditions | Smart Picks";
+const description =
+  "Review the terms and conditions for using Smart Picks, including content usage, limitations, and liability terms.";
+
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: title,
+  description,
+  url: canonicalUrl,
+  publisher: {
+    "@type": "Organization",
+    name: "Smart Picks",
+    url: `${siteUrl}/`
+  }
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: "Terms & Conditions", item: canonicalUrl }
+  ]
+};
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      ogType="website"
+      jsonLd={[pageSchema, breadcrumbSchema]}
+    />
+  </Fragment>
+
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        <li><a href="/" class="hover:text-slate-900 transition-colors">Home</a></li>
+        <li class="text-slate-300">/</li>
+        <li class="text-slate-700">Terms & Conditions</li>
+      </ol>
+    </nav>
+
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Terms & Conditions</h1>
+
+    <div class="prose prose-slate mt-6 max-w-none">
+      <p>
+        By accessing Smart Picks, you agree to these terms and conditions. Please read them carefully before using this website.
+      </p>
+      <h2>Informational Content</h2>
+      <p>
+        Content on this site is for informational purposes only and does not constitute professional, legal, financial, or medical advice. Always consult a qualified professional before making significant decisions.
+      </p>
+      <h2>Accuracy and Availability</h2>
+      <p>
+        We strive for accuracy, but product details, pricing, and availability may change without notice. Smart Picks does not guarantee that all information is current or complete. We do not guarantee uninterrupted access to the website.
+      </p>
+      <h2>Intellectual Property</h2>
+      <p>
+        All site content, branding, and editorial materials are protected by applicable intellectual property laws. Reproduction or redistribution without permission is prohibited.
+      </p>
+      <h2>External Links</h2>
+      <p>
+        Smart Picks may link to third-party websites, including through affiliate partnerships. We are not responsible for the content, accuracy, or practices on external sites. See our <a href="/affiliate-disclosure/">Affiliate Disclosure</a> for more information.
+      </p>
+      <h2>Limitation of Liability</h2>
+      <p>
+        Smart Picks is not liable for any direct or indirect damages resulting from use of this website or reliance on its content. Use of this site is at your own risk.
+      </p>
+      <h2>Updates</h2>
+      <p>
+        We may revise these terms at any time. Continued use of the site after changes are posted indicates acceptance of the updated terms.
+      </p>
+    </div>
+
+    <div class="mt-12 flex flex-wrap gap-4 border-t border-slate-200 pt-8 text-sm">
+      <a href="/privacy-policy/" class="font-medium text-indigo-600 hover:underline">Privacy Policy →</a>
+      <a href="/affiliate-disclosure/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Affiliate Disclosure</a>
+      <a href="/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Home</a>
+    </div>
+  </section>
+</BaseLayout>

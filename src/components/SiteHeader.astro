@@ -1,0 +1,35 @@
+---
+import MobileNavMenu from "./MobileNavMenu.astro";
+
+export type Props = {
+  landingNavOnlyHome?: boolean;
+};
+
+const { landingNavOnlyHome = false } = Astro.props as Props;
+---
+
+<header class="sticky top-0 z-50 border-b border-slate-800 bg-[#0B1120]/95 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+    <a href="/" class="flex items-center gap-2" aria-label="Smart Picks Home">
+      <img
+        src="/logo-dark.png"
+        alt="Smart Picks logo"
+        width="140"
+        height="28"
+        class="h-7 w-auto object-contain"
+        loading="eager"
+      />
+    </a>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Primary">
+      <a href="/" class="text-sm font-medium text-slate-200 hover:text-white">Home</a>
+      {!landingNavOnlyHome ? <a href="/blog/" class="text-sm font-medium text-slate-200 hover:text-white">Blog</a> : null}
+      {!landingNavOnlyHome ? <a href="/category/ai-technology/" class="text-sm font-medium text-slate-200 hover:text-white">AI Technology</a> : null}
+      {!landingNavOnlyHome ? <a href="/news/" class="text-sm font-medium text-slate-200 hover:text-white">News</a> : null}
+    </nav>
+
+    <div class="md:hidden">
+      <MobileNavMenu landingNavOnlyHome={landingNavOnlyHome} />
+    </div>
+  </div>
+</header>

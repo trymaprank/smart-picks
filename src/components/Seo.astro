@@ -1,0 +1,66 @@
+---
+import { getSiteUrl, normalizeCanonicalUrl } from "../lib/seo";
+
+export type Props = {
+  title: string;
+  description?: string;
+  canonicalUrl?: string;
+  imageUrl?: string;
+  ogType?: string;
+  jsonLd?: any | any[];
+  robots?: string;
+};
+
+const {
+  title,
+  description,
+  canonicalUrl,
+  imageUrl,
+  ogType = "website",
+  jsonLd,
+  robots
+} = Astro.props as Props;
+
+const site = getSiteUrl(Astro.site);
+
+const derivedCanonical = normalizeCanonicalUrl(
+  canonicalUrl ??
+    (Astro.site && Astro.url?.pathname
+      ? new URL(Astro.url.pathname, Astro.site).toString()
+      : undefined)
+);
+
+const finalImageUrl = imageUrl ?? `${site}/logo.png`;
+
+const twitterCard = "summary_large_image";
+
+const jsonLdArr = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+---
+
+<title>{title}</title>
+{derivedCanonical ? <link rel="canonical" href={derivedCanonical} /> : null}
+{robots ? <meta name="robots" content={robots} /> : null}
+<meta name="description" content={description ?? ""} />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+{description ? <meta property="og:description" content={description} /> : null}
+{derivedCanonical ? <meta property="og:url" content={derivedCanonical} /> : null}
+<meta property="og:image" content={finalImageUrl} />
+<meta property="og:image:width" content="600" />
+<meta property="og:image:height" content="60" />
+<meta property="og:site_name" content="Smart Picks" />
+
+<meta name="twitter:card" content={twitterCard} />
+<meta name="twitter:title" content={title} />
+{description ? <meta name="twitter:description" content={description} /> : null}
+<meta name="twitter:image" content={finalImageUrl} />
+
+{jsonLdArr.length
+  ? jsonLdArr.map((obj) => (
+      <script type="application/ld+json" set:html={JSON.stringify(obj)} />
+    ))
+  : null}

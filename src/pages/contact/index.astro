@@ -1,0 +1,82 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
+
+const siteUrl = getSiteUrl(Astro.site);
+const canonicalUrl = buildCanonicalUrl(Astro.site, Astro.url.pathname);
+
+const title = "Contact Smart Picks | Editorial & Business Inquiries";
+const description =
+  "Contact Smart Picks for editorial feedback, corrections, partnerships, or general questions about our product reviews.";
+
+const contactSchema = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  name: title,
+  description,
+  url: canonicalUrl,
+  publisher: {
+    "@type": "Organization",
+    name: "Smart Picks",
+    url: `${siteUrl}/`
+  }
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: "Contact", item: canonicalUrl }
+  ]
+};
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      ogType="website"
+      jsonLd={[contactSchema, breadcrumbSchema]}
+    />
+  </Fragment>
+
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
+    <nav aria-label="Breadcrumb" class="mb-6">
+      <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        <li><a href="/" class="hover:text-slate-900 transition-colors">Home</a></li>
+        <li class="text-slate-300">/</li>
+        <li class="text-slate-700">Contact</li>
+      </ol>
+    </nav>
+
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Contact</h1>
+
+    <div class="prose prose-slate mt-6 max-w-none">
+      <p>
+        We welcome feedback from readers, brands, and partners. Whether you have a question about a review, a correction to suggest, or a business opportunity to discuss, we are happy to hear from you.
+      </p>
+      <h2>General Inquiries</h2>
+      <p>
+        For questions about our reviews, website content, or editorial decisions, please reach out via our social channels. We aim to respond within 2 business days.
+      </p>
+      <h2>Business & Partnership Inquiries</h2>
+      <p>
+        For media requests, collaborations, and business opportunities, please include a brief description of your proposal and we will get back to you as soon as possible.
+      </p>
+      <h2>Corrections</h2>
+      <p>
+        If you believe any information on Smart Picks is inaccurate or outdated, we encourage you to flag it. Editorial accuracy is a priority and we take correction requests seriously.
+      </p>
+    </div>
+
+    <div class="mt-12 flex flex-wrap gap-4 border-t border-slate-200 pt-8 text-sm">
+      <a href="/about/" class="font-medium text-indigo-600 hover:underline">About Smart Picks →</a>
+      <a href="/privacy-policy/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Privacy Policy</a>
+      <a href="/" class="font-medium text-slate-700 hover:text-slate-900 hover:underline">Home</a>
+    </div>
+  </section>
+</BaseLayout>

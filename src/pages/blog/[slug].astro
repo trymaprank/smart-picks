@@ -1,0 +1,408 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import ProductReviewBox from "../../components/ProductReviewBox.astro";
+import ProsConsBox from "../../components/ProsConsBox.astro";
+import PortableText from "../../components/PortableText.astro";
+import PostCard from "../../components/PostCard.astro";
+import ComparisonTableInteractive from "../../components/ComparisonTableInteractive.astro";
+
+import {
+  getComparisonTableByPostId,
+  getPostBySlug,
+  getPostSlugs,
+  getRelatedPosts
+} from "../../lib/sanity.client";
+import { filterArticleSlugs } from "../../lib/paginationPaths";
+import { buildCanonicalUrl, getSiteUrl } from "../../lib/seo";
+import { urlForImage } from "../../lib/sanity.image";
+import { extractToc } from "../../lib/portableText";
+import type { TocItem } from "../../lib/portableText";
+
+export async function getStaticPaths() {
+  const posts = await getPostSlugs();
+  return filterArticleSlugs(posts).map((p) => ({
+    params: { slug: String(p.slug) },
+  }));
+}
+
+const slug = String(Astro.params.slug);
+const post = await getPostBySlug(slug);
+
+const siteUrl = getSiteUrl(Astro.site);
+const canonicalUrl = buildCanonicalUrl(Astro.site, `/blog/${slug}/`);
+
+let pageTitle = "Post not found | Smart Picks";
+let description = "Post not found.";
+let imageUrl: string | undefined;
+let jsonLd: any[] = [];
+let relatedUnique: any[] = [];
+let comparisonTable: any = null;
+let hasPros = false;
+let hasCons = false;
+let tocTree: TocItem[] = [];
+
+if (post) {
+  pageTitle = post.metaTitle || `${post.title} Review & Comparison | Smart Picks`;
+  description = post.metaDescription || post.excerpt;
+  imageUrl = post.featuredImage ? urlForImage(post.featuredImage, { width: 1200 }) ?? undefined : undefined;
+
+  const related = await getRelatedPosts({
+    categorySlug: post.category?.slug ?? "",
+    tagSlugs: (post.tags ?? []).map((t: any) => t?.slug).filter(Boolean),
+    excludeSlug: post.slug,
+    limit: 6
+  });
+
+  relatedUnique = Array.from(new Map((related ?? []).map((p: any) => [p.slug, p])).values());
+  comparisonTable = await getComparisonTableByPostId(post._id);
+  hasPros = Array.isArray(post.pros) && post.pros.filter(Boolean).length > 0;
+  hasCons = Array.isArray(post.cons) && post.cons.filter(Boolean).length > 0;
+
+  if (post.showToc) {
+    tocTree = extractToc(post.content);
+  }
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${siteUrl}/blog/` },
+      ...(post.category ? [{ "@type": "ListItem", position: 3, name: post.category.title, item: `${siteUrl}/category/${post.category.slug}/` }] : []),
+      { "@type": "ListItem", position: post.category ? 4 : 3, name: post.title, item: canonicalUrl }
+    ]
+  };
+
+  // Review-only schema (no aggregateRating with ratingCount:1 — avoids Google rich-result issues)
+  const productSchema = post.rating
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: post.title,
+        image: imageUrl,
+        url: post.productLink || canonicalUrl,
+        description: post.excerpt,
+        review: {
+          "@type": "Review",
+          author: { "@type": "Organization", name: "Smart Picks" },
+          datePublished: post.publishedAt,
+          reviewRating: {
+            "@type": "Rating",
+            ratingValue: Number(post.rating),
+            bestRating: "10",
+            worstRating: "0",
+          },
+          positiveNotes: (post.pros ?? []).filter(Boolean),
+          negativeNotes: (post.cons ?? []).filter(Boolean),
+          reviewBody: post.excerpt,
+        },
+      }
+    : null;
+
+  const faqSchema = post.faqs?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faqs.map((f: any) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer }
+        }))
+      }
+    : null;
+
+  // ── Article Schema (fully optimized for Google) ───────────────────────────
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.metaDescription || post.excerpt,
+    image: imageUrl,
+    url: canonicalUrl,
+    datePublished: post.publishedAt,
+    dateModified: post._updatedAt || post.publishedAt,
+    articleSection: post.category?.title ?? undefined,
+    keywords: (post.tags ?? [])
+      .map((t: any) => t?.title)
+      .filter(Boolean)
+      .join(", ") || undefined,
+    author: {
+      "@type": "Person",
+      name: "Tuhin Khan",
+      url: `${siteUrl}/about/`
+    },
+    publisher: {
+      // Google Article spec: publisher logo max 600×60px — logo.png is correct
+      "@type": "Organization",
+      name: "Smart Picks",
+      url: siteUrl,
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/logo.png`,
+        width: 600,
+        height: 60
+      }
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl
+    }
+  };
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const schemas: any[] = [breadcrumbSchema, articleSchema];
+  if (productSchema) schemas.push(productSchema);
+  if (faqSchema) schemas.push(faqSchema);
+  jsonLd = schemas;
+}
+---
+
+<style>
+  /*
+   * TOC: H3 list hidden by default.
+   * Desktop: show on hover of the parent li.toc-h2-item
+   * Mobile: toggled via JS tap (class .toc-open added by script)
+   * SEO: H3 links always in DOM — only hidden via CSS
+   */
+  .toc-h2-item .toc-h3-list {
+    display: none;
+  }
+
+  /* Desktop hover */
+  @media (hover: hover) {
+    .toc-h2-item:hover .toc-h3-list {
+      display: block;
+    }
+    .toc-h2-item:hover .toc-chevron {
+      transform: rotate(90deg);
+    }
+  }
+
+  /* Mobile tap toggle */
+  .toc-h2-item.toc-open .toc-h3-list {
+    display: block;
+  }
+  .toc-h2-item.toc-open .toc-chevron {
+    transform: rotate(90deg);
+  }
+
+  .toc-chevron {
+    transition: transform 0.15s ease;
+  }
+</style>
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title={pageTitle}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      imageUrl={imageUrl}
+      ogType="article"
+      jsonLd={jsonLd}
+      robots={post ? undefined : "noindex,nofollow"}
+    />
+  </Fragment>
+
+  {post ? (
+    <>
+      <section class="border-b border-slate-200 bg-white">
+        <div class="mx-auto max-w-6xl px-4 py-10">
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a
+              href={`/category/${post.category?.slug ?? ""}/`}
+              class="text-sm font-semibold text-slate-700 hover:text-slate-900 hover:underline"
+            >
+              {post.category?.title ?? "Category"}
+            </a>
+            {post.publishedAt ? <span class="text-sm text-slate-400">•</span> : null}
+            {post.publishedAt ? <div class="text-sm text-slate-600">{new Date(post.publishedAt).toLocaleDateString()}</div> : null}
+          </div>
+
+          <h1 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">{post.title}</h1>
+          <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate-700">{post.excerpt}</p>
+
+          <div class="mt-7">
+            <ProductReviewBox
+              productImage={post.featuredImage}
+              rating={post.rating}
+              pros={post.pros}
+              cons={post.cons}
+              productLink={post.productLink}
+            />
+          </div>
+        </div>
+      </section>
+
+      <div class="mx-auto max-w-6xl px-4 py-12">
+        <section class="grid grid-cols-1 gap-10 lg:grid-cols-5 lg:gap-8">
+
+          <div class="lg:col-span-3">
+
+            {/* TOC */}
+            {post.showToc && tocTree.length > 0 && (
+              <nav
+                aria-label="Table of Contents"
+                class="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-sm"
+              >
+                <p class="text-base font-semibold tracking-tight text-slate-900 mb-3">
+                  Table of Contents
+                </p>
+                <ul class="space-y-1" id="toc-root">
+                  {tocTree.map((h2: TocItem) => (
+                    <li class="toc-h2-item">
+                      {/* H2 row */}
+                      <div class="flex items-center gap-1">
+                        {h2.children.length > 0 && (
+                          <svg
+                            class="toc-chevron h-3.5 w-3.5 shrink-0 text-slate-400 cursor-pointer toc-toggle-btn"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            aria-hidden="true"
+                          >
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                          </svg>
+                        )}
+                        <a
+                          href={`#${h2.id}`}
+                          class="text-sm font-semibold text-slate-800 hover:text-indigo-600 transition-colors py-0.5"
+                        >
+                          {h2.text}
+                        </a>
+                      </div>
+
+                      {/* H3 list — hidden by default, shown on hover (desktop) or tap (mobile) */}
+                      {h2.children.length > 0 && (
+                        <ul class="toc-h3-list pl-5 mt-1 space-y-0.5">
+                          {h2.children.map((h3: TocItem) => (
+                            <li>
+                              <a
+                                href={`#${h3.id}`}
+                                class="text-sm font-normal text-slate-600 hover:text-indigo-600 hover:underline transition-colors py-0.5 block"
+                              >
+                                {h3.text}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div class="mt-0">
+                <PortableText content={post.content} />
+              </div>
+            </div>
+
+            {(hasPros || hasCons) && (
+              <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <ProsConsBox pros={post.pros ?? []} cons={post.cons ?? []} />
+              </div>
+            )}
+          </div>
+
+          <aside class="lg:col-span-2">
+            <div class="sticky top-[5.5rem] space-y-6">
+
+              {post.sidebarAdHtml && post.sidebarAdHtml.trim() ? (
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm overflow-hidden">
+                  <Fragment set:html={post.sidebarAdHtml} />
+                </div>
+              ) : null}
+
+              {comparisonTable?.products?.length ? (
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <ComparisonTableInteractive
+                    title={comparisonTable.title ?? "Comparison"}
+                    products={(comparisonTable.products ?? []).map((p: any) => ({
+                      title: p.title,
+                      externalUrl: p.externalUrl
+                    }))}
+                    rows={(comparisonTable.rows ?? []).map((r: any) => ({
+                      label: r.label,
+                      values: Array.isArray(r.values) ? r.values : []
+                    }))}
+                  />
+                </div>
+              ) : null}
+            </div>
+          </aside>
+        </section>
+
+        {relatedUnique.length ? (
+          <section class="mt-16 border-t border-slate-200 pt-10">
+            <h2 class="text-lg font-semibold tracking-tight text-slate-900">Related Articles</h2>
+            <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedUnique.map((rp: any) => (
+                <PostCard
+                  post={{
+                    title: rp.title,
+                    slug: rp.slug,
+                    excerpt: rp.excerpt,
+                    featuredImage: rp.featuredImage,
+                    productLink: rp.productLink,
+                    publishedAt: rp.publishedAt,
+                    category: rp.category
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </>
+  ) : (
+    <section class="mx-auto max-w-3xl px-4 py-12">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Post not found</h1>
+      <p class="mt-2 text-sm text-slate-600">Connect Sanity CMS and rebuild to generate this page.</p>
+    </section>
+  )}
+</BaseLayout>
+
+<script is:inline>
+/* Mobile tap: toggle .toc-open on li.toc-h2-item */
+(function () {
+  var root = document.getElementById('toc-root');
+  if (!root) return;
+
+  /* Only activate on touch devices */
+  var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  if (!isTouch) return;
+
+  var items = root.querySelectorAll('.toc-h2-item');
+  items.forEach(function (item) {
+    var h3List = item.querySelector('.toc-h3-list');
+    if (!h3List) return; /* no H3 children, nothing to toggle */
+
+    var link = item.querySelector('a');
+    var chevron = item.querySelector('.toc-toggle-btn');
+
+    /* Tap on chevron → toggle only, no navigation */
+    if (chevron) {
+      chevron.addEventListener('click', function (e) {
+        e.stopPropagation();
+        item.classList.toggle('toc-open');
+      });
+    }
+
+    /* Tap on H2 link → first tap opens H3, second tap navigates */
+    if (link) {
+      link.addEventListener('click', function (e) {
+        if (!item.classList.contains('toc-open')) {
+          e.preventDefault();
+          item.classList.add('toc-open');
+        }
+        /* second tap: classList already has toc-open → navigate normally */
+      });
+    }
+  });
+})();
+</script>

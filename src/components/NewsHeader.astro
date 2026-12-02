@@ -1,0 +1,49 @@
+---
+export type Props = {
+  showBackToNews?: boolean;
+};
+const { showBackToNews = false } = Astro.props as Props;
+---
+
+<header style="position: sticky; top: 0; z-index: 50; background-color: #0C1628; border-bottom: 1px solid #1e3a5f;">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+
+    <!-- Logo only — clicks go to home -->
+    <a href="/" aria-label="Smart Picks Home" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
+      <img
+        src="/logo-dark.png"
+        alt="Smart Picks"
+        width="120"
+        height="24"
+        style="height: 24px; width: auto; object-fit: contain;"
+        loading="eager"
+      />
+    </a>
+
+    <!-- Right nav -->
+    <nav style="display: flex; align-items: center; gap: 20px;" aria-label="News navigation">
+
+      {showBackToNews ? (
+        <!-- News post page: show only "← All News" -->
+        <a
+          href="/news/"
+          style="color: #e2e8f0; font-size: 14px; font-weight: 500; text-decoration: none; display: flex; align-items: center; gap: 6px;"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7-7-7 7 7 7" />
+          </svg>
+          All News
+        </a>
+      ) : (
+        <!-- News index page: show only "Blog" -->
+        <a
+          href="/blog/"
+          style="color: #e2e8f0; font-size: 14px; font-weight: 500; text-decoration: none;"
+        >
+          Blog
+        </a>
+      )}
+
+    </nav>
+  </div>
+</header>

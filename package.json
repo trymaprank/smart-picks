@@ -1,0 +1,32 @@
+{
+  "name": "e-smart-picks",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro:check": "astro check",
+    "sanity:dev": "npx sanity dev --config-file sanity/sanity.config.ts",
+    "sanity:build": "npx sanity build --config-file sanity/sanity.config.ts"
+  },
+  "dependencies": {
+    "@sanity/client": "7.20.0",
+    "@sanity/image-url": "2.0.3",
+    "astro": "5.18.1",
+    "@portabletext/to-html": "5.0.2"
+  },
+  "devDependencies": {
+    "@astrojs/rss": "4.0.17",
+    "@astrojs/sitemap": "3.7.1",
+    "@astrojs/tailwind": "6.0.2",
+    "@tailwindcss/typography": "0.5.19",
+    "autoprefixer": "10.4.27",
+    "postcss": "8.5.8",
+    "prettier": "3.8.1",
+    "sanity": "5.17.1",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,50 @@
+---
+import NewsListView from "../../../components/NewsListView.astro";
+import { getAllNewsList } from "../../../lib/sanity.client";
+import {
+  NEWS_FEATURED_BLOCK_SIZE,
+  getNewsGridPageCount,
+  sliceNewsGrid,
+} from "../../../lib/paginationPaths";
+
+export async function getStaticPaths() {
+  const allNews = await getAllNewsList();
+  const featured = allNews[0] ?? null;
+  const sidebar = allNews.slice(1, NEWS_FEATURED_BLOCK_SIZE);
+  const gridItems = allNews.slice(NEWS_FEATURED_BLOCK_SIZE);
+  const lastPage = getNewsGridPageCount(gridItems.length);
+
+  const paths = [];
+  for (let currentPage = 2; currentPage <= lastPage; currentPage++) {
+    paths.push({
+      params: { page: String(currentPage) },
+      props: {
+        currentPage,
+        lastPage,
+        grid: sliceNewsGrid(gridItems, currentPage),
+        featured,
+        sidebar,
+      },
+    });
+  }
+  return paths;
+}
+
+const props = Astro.props as {
+  currentPage: number;
+  lastPage: number;
+  grid: import("../../../components/NewsListView.astro").NewsListItem[];
+  featured: import("../../../components/NewsListView.astro").NewsListItem | null;
+  sidebar: import("../../../components/NewsListView.astro").NewsListItem[];
+};
+
+const { currentPage, lastPage, grid, featured, sidebar } = props;
+---
+
+<NewsListView
+  currentPage={currentPage}
+  lastPage={lastPage}
+  grid={grid}
+  featured={featured}
+  sidebar={sidebar}
+/>

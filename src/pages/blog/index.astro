@@ -1,0 +1,149 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Seo from "../../components/Seo.astro";
+import PostsSearchFilter from "../../components/PostsSearchFilter.astro";
+import { getAllPostsList } from "../../lib/sanity.client";
+import {
+  getBlogListCanonicalUrl,
+  getBlogListMetaDescription,
+  getBlogListPagePath,
+  getBlogListPageCount,
+  getPageNumbers,
+  sliceBlogPosts,
+} from "../../lib/paginationPaths";
+
+const allPosts = await getAllPostsList();
+const currentPage = 1;
+const lastPage = getBlogListPageCount(allPosts.length);
+const posts = sliceBlogPosts(allPosts, currentPage);
+
+const siteUrl = Astro.site
+  ? String(Astro.site).replace(/\/$/, "")
+  : "https://automationservice.shop";
+
+const isFirstPage = true;
+const canonicalUrl = getBlogListCanonicalUrl(siteUrl, currentPage);
+const hasPrev = false;
+const hasNext = currentPage < lastPage;
+
+const title = "Product Reviews & Buying Guides | Smart Picks Blog";
+const description = getBlogListMetaDescription(currentPage, lastPage);
+
+const pageNumbers = getPageNumbers(currentPage, lastPage);
+
+const blogSchema = {
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  name: "Smart Picks Blog",
+  url: `${siteUrl}/blog/`,
+  description,
+  publisher: {
+    "@type": "Organization",
+    name: "Smart Picks",
+    url: `${siteUrl}/`,
+    logo: { "@type": "ImageObject", url: `${siteUrl}/logo.png`, width: 600, height: 60 },
+  },
+};
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+    { "@type": "ListItem", position: 2, name: "Blog", item: `${siteUrl}/blog/` },
+  ],
+};
+---
+
+<BaseLayout>
+  <Fragment slot="head">
+    <Seo
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      imageUrl={`${siteUrl}/logo.png`}
+      ogType="website"
+      jsonLd={[blogSchema, breadcrumbSchema]}
+    />
+    {hasNext && <link rel="next" href={getBlogListCanonicalUrl(siteUrl, currentPage + 1)} />}
+  </Fragment>
+
+  <section class="relative overflow-hidden border-b border-slate-800 bg-gradient-to-r from-[#0B1120] to-[#1E293B]">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+          <li><a href="/" class="hover:text-white transition-colors">Home</a></li>
+          <li class="text-slate-600">/</li>
+          <li><span class="text-slate-200">Blog</span></li>
+        </ol>
+      </nav>
+      <h1 class="text-3xl font-semibold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)] sm:text-5xl">
+        Blog
+      </h1>
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-200">
+        Search reviews, then open a post for the full comparison.
+      </p>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:py-16">
+    <PostsSearchFilter
+      posts={posts}
+      heading="Latest Reviews"
+    />
+
+    {lastPage > 1 && (
+      <nav
+        aria-label="Blog pagination"
+        class="mt-12 flex flex-wrap items-center justify-center gap-2"
+      >
+        <span class="flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-300 cursor-not-allowed">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Prev
+        </span>
+
+        {pageNumbers.map((n) =>
+          n === "..." ? (
+            <span class="px-2 py-2 text-sm text-slate-400 select-none">…</span>
+          ) : n === currentPage ? (
+            <span
+              aria-current="page"
+              class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-sm font-semibold text-white shadow-sm"
+            >
+              {n}
+            </span>
+          ) : (
+            <a
+              href={getBlogListPagePath(n as number)}
+              class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+              aria-label={`Page ${n}`}
+            >
+              {n}
+            </a>
+          )
+        )}
+
+        {hasNext ? (
+          <a
+            href={getBlogListPagePath(currentPage + 1)}
+            class="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+          >
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+        ) : (
+          <span class="flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-300 cursor-not-allowed">
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        )}
+      </nav>
+    )}
+  </div>
+</BaseLayout>

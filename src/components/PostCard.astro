@@ -1,0 +1,78 @@
+---
+import { srcSetForImage, urlForImage } from "../lib/sanity.image";
+
+export type Props = {
+  post: {
+    title: string;
+    slug: string;
+    excerpt: string;
+    featuredImage?: any;
+    productLink?: string;
+    publishedAt?: string;
+    category?: { title: string; slug: string };
+  };
+};
+
+const { post } = Astro.props as Props;
+
+const imgSrc = post.featuredImage ? urlForImage(post.featuredImage, { width: 900 }) : null;
+const imgSrcSet = post.featuredImage ? srcSetForImage(post.featuredImage) : "";
+const blogUrl = `/blog/${post.slug}/`;
+const dateStr = post.publishedAt
+  ? new Date(post.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
+  : null;
+---
+
+<article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+  <a href={blogUrl} class="block aspect-[16/9] bg-slate-100">
+    {post.featuredImage ? (
+      <img
+        src={imgSrc ?? undefined}
+        srcset={imgSrcSet || undefined}
+        sizes="(max-width: 768px) 100vw, 416px"
+        alt={post.title}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+      />
+    ) : (
+      <div class="flex h-full w-full items-center justify-center text-sm text-slate-500">No image</div>
+    )}
+  </a>
+
+  <div class="p-5">
+    <div class="flex items-center gap-2 text-xs text-slate-500">
+      {post.category && (
+        <a href={`/category/${post.category.slug}/`} class="font-medium text-indigo-600 hover:underline">
+          {post.category.title}
+        </a>
+      )}
+      {post.category && dateStr && <span class="text-slate-300">•</span>}
+      {dateStr && <span>{dateStr}</span>}
+    </div>
+
+    <h2 class="mt-2 text-lg font-semibold tracking-tight text-slate-900">
+      <a href={blogUrl} class="hover:text-indigo-700">
+        {post.title}
+      </a>
+    </h2>
+    <p
+      class="mt-3 text-sm leading-relaxed text-slate-600"
+      style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;"
+    >
+      {post.excerpt}
+    </p>
+
+    <div class="mt-5">
+      <a
+        href={blogUrl}
+        class="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+      >
+        Read Review
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>
